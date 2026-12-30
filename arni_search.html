@@ -1,0 +1,1130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ARNI Search</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'] },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #f8fafc;
+      background-image:
+        url("data:image/svg+xml,%3Csvg width='120' height='120' viewBox='0 0 120 120' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill-opacity='0.22'%3E%3Ccircle cx='28' cy='28' r='2.5' fill='%23ffffff'/%3E%3Cpath d='M28 18v20M18 28h20M21 21l14 14M35 21L21 35' stroke='%23cbd5e1' stroke-width='1.5' stroke-linecap='round'/%3E%3Cpath d='M86 30c-5-8 3-16 10-10-3 8-6 10-10 10z' fill='%23166534'/%3E%3Cpath d='M86 30c8-5 16 3 10 10-8-3-10-6-10-10z' fill='%2315803d'/%3E%3Ccircle cx='86' cy='30' r='3' fill='%23dc2626'/%3E%3Ccircle cx='92' cy='27' r='2.2' fill='%23b91c1c'/%3E%3Ccircle cx='89' cy='35' r='2.2' fill='%23ef4444'/%3E%3Cpath d='M28 84l-9 14h18z' fill='%23166534'/%3E%3Cpath d='M28 77l-7 11h14z' fill='%2315803d'/%3E%3Ccircle cx='28' cy='76' r='2' fill='%23eab308'/%3E%3Ccircle cx='90' cy='90' r='3' fill='%23e2e8f0'/%3E%3Cpath d='M90 80v20M80 90h20M83 83l14 14M97 83L83 97' stroke='%23dc2626' stroke-width='1' stroke-opacity='0.35' stroke-linecap='round'/%3E%3Ccircle cx='60' cy='58' r='2' fill='%23eab308'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E"),
+        linear-gradient(135deg, #fef2f2 0%, #f8fafc 45%, #f0fdf4 100%);
+      background-attachment: fixed;
+    }
+    mark.hl {
+      background-color: #fef08a;
+      color: #7f1d1d;
+      padding: 0 2px;
+      border-radius: 3px;
+      font-weight: 600;
+    }
+    .floral-card {
+      position: relative;
+      overflow: hidden;
+    }
+    .floral-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 68px;
+      height: 68px;
+      pointer-events: none;
+      opacity: 0.32;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 64 64' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none'%3E%3Cpath d='M36 22c-10-4-16 6-8 14 6-4 8-8 8-14z' fill='%23166534'/%3E%3Cpath d='M48 28c6 10-4 18-12 10 4-6 8-8 12-10z' fill='%2315803d'/%3E%3Ccircle cx='44' cy='20' r='4.5' fill='%23dc2626'/%3E%3Ccircle cx='51' cy='16' r='3.5' fill='%23b91c1c'/%3E%3Ccircle cx='49' cy='24' r='3.5' fill='%23ef4444'/%3E%3Ccircle cx='44' cy='20' r='1.5' fill='%23fde047'/%3E%3C/g%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-size: contain;
+    }
+    .table-scroll::-webkit-scrollbar { height: 6px; width: 6px; }
+    .table-scroll::-webkit-scrollbar-thumb { background: #dc2626; border-radius: 9999px; }
+
+    /* ARNI Search Heart Puzzle Logo Animations */
+    #arniLogoHeart .puzzle-piece-slot {
+      transition: opacity 0.45s cubic-bezier(0.34, 1.56, 0.64, 1), transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+      transform-origin: 20px 11px;
+    }
+    #arniLogoHeart.heart-complete .puzzle-piece-slot {
+      opacity: 1;
+      transform: translate(0, 0) scale(1);
+    }
+    #arniLogoHeart.heart-missing .puzzle-piece-slot {
+      opacity: 0;
+      transform: translate(6px, -6px) scale(0.75);
+    }
+    #arniLogoHeart.heart-complete {
+      filter: drop-shadow(0 0 8px rgba(254, 240, 138, 0.85));
+    }
+  </style>
+</head>
+<body class="text-slate-900 min-h-screen flex flex-col">
+
+  <!-- Header -->
+  <header class="bg-red-800/95 backdrop-blur-sm border-b-4 border-amber-400 sticky top-0 z-30 shadow-md relative overflow-hidden">
+    <!-- Subtle Holly & Snowflake Header Accent -->
+    <div class="pointer-events-none absolute -left-3 -top-3 w-28 h-28 opacity-25">
+      <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+        <path d="M52 52c18-6 28 12 12 24-10-8-14-14-12-24z" fill="#22c55e"/>
+        <path d="M40 48c-18-6-28 12-12 24 10-8 14-14 12-24z" fill="#16a34a"/>
+        <circle cx="46" cy="46" r="8" fill="#fef08a"/>
+        <circle cx="38" cy="36" r="7" fill="#fca5a5"/>
+        <circle cx="54" cy="36" r="7" fill="#fca5a5"/>
+      </svg>
+    </div>
+    <div class="pointer-events-none absolute -right-3 -bottom-3 w-28 h-28 opacity-25 rotate-180">
+      <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+        <path d="M52 52c18-6 28 12 12 24-10-8-14-14-12-24z" fill="#22c55e"/>
+        <path d="M40 48c-18-6-28 12-12 24 10-8 14-14 12-24z" fill="#16a34a"/>
+        <circle cx="46" cy="46" r="8" fill="#fef08a"/>
+        <circle cx="38" cy="36" r="7" fill="#fca5a5"/>
+        <circle cx="54" cy="36" r="7" fill="#fca5a5"/>
+      </svg>
+    </div>
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 relative">
+      <div class="flex items-center gap-3">
+        <!-- ARNI Search Heart Puzzle Logo -->
+        <div class="w-11 h-11 rounded-xl bg-emerald-900 border border-amber-300/70 flex items-center justify-center shadow-sm shrink-0">
+          <svg id="arniLogoHeart" class="w-7 h-7 heart-missing" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="ARNI Search Logo">
+            <!-- Base Heart Shape (with upper-right puzzle notch when incomplete) -->
+            <path d="M16 27.5C15.5 27.5 4.5 20.4 4.5 11.7C4.5 7.9 7.5 5 11.1 5C13.3 5 15.2 6.1 16 7.8C16.8 6.1 18.7 5 20.9 5C21.2 5 21.5 5.02 21.8 5.06L21.1 8.4C20.2 8.2 19.3 8.8 19.1 9.7C18.9 10.6 19.5 11.5 20.4 11.7L21.4 11.9L20.8 14.5L23.5 15.1C23.8 14.2 24.7 13.7 25.6 14C26.5 14.3 27 15.2 26.7 16.1L26.5 16.6C24 22.4 16.4 27.5 16 27.5Z" fill="#ef4444" stroke="#fef08a" stroke-width="1.3" stroke-linejoin="round"/>
+            <!-- Dotted puzzle cutout outline visible when incomplete -->
+            <path d="M21.8 5.06C25 5.5 27.5 8.3 27.5 11.7C27.5 13.4 27.1 15 26.5 16.6" stroke="#fef08a" stroke-width="1.2" stroke-dasharray="2 2" stroke-linecap="round" opacity="0.65"/>
+            <!-- The Missing Puzzle Piece (flies in & glows on positive search results) -->
+            <g class="puzzle-piece-slot">
+              <path d="M21.8 5.06C25 5.5 27.5 8.3 27.5 11.7C27.5 13.4 27.1 15 26.5 16.6L26.7 16.1C27 15.2 26.5 14.3 25.6 14C24.7 13.7 23.8 14.2 23.5 15.1L20.8 14.5L21.4 11.9L20.4 11.7C19.5 11.5 18.9 10.6 19.1 9.7C19.3 8.8 20.2 8.2 21.1 8.4L21.8 5.06Z" fill="#fbbf24" stroke="#fef08a" stroke-width="1.1" stroke-linejoin="round"/>
+            </g>
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-bold text-white leading-tight tracking-tight">ARNI Search</h1>
+          <p class="text-xs text-red-100/90">Fuzzy search across company names, old names &amp; CINs</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 flex-wrap">
+        <label for="csvInput" class="cursor-pointer inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium bg-white text-red-900 border border-amber-300 hover:bg-amber-50 transition shadow-sm">
+          <svg class="w-4 h-4 text-emerald-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+          </svg>
+          Upload companies.csv
+        </label>
+        <input id="csvInput" type="file" accept=".csv,text/csv" class="hidden" />
+
+        <button id="exportBtn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium bg-emerald-700 text-white border border-emerald-500 hover:bg-emerald-800 transition shadow-sm">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+          </svg>
+          Export CSV
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+    <!-- Toast Notification -->
+    <div id="toast" class="hidden rounded-xl border px-4 py-3 text-sm flex items-center justify-between gap-3"></div>
+
+    <!-- Search & Filter Panel -->
+    <section class="bg-white/95 backdrop-blur-sm rounded-2xl border border-red-200 shadow-sm p-4 sm:p-6 space-y-4">
+      <div class="relative">
+        <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-red-700" title="Missing puzzle piece">
+          <!-- Missing Puzzle Piece Icon inside Search Bar -->
+          <svg id="searchPuzzlePiece" class="w-5 h-5 transition-transform duration-300" viewBox="0 0 24 24" fill="#ef4444" stroke="#b91c1c" stroke-width="1.3" stroke-linejoin="round">
+            <path d="M13 3.5c4.1.6 7.5 4 7.5 8.2 0 1.7-.4 3.4-1.2 4.8l-3.4-.8c-.3.9-1.2 1.4-2.1 1.1-.9-.3-1.4-1.2-1.1-2.1l-3.2-.7.8-3.3c-.9-.2-1.5-1.1-1.3-2 .2-.9 1.1-1.5 2-1.3L13 3.5z"/>
+          </svg>
+        </span>
+        <input
+          id="searchInput"
+          type="text"
+          autocomplete="off"
+          placeholder="Search by first name (e.g. Vasundhra, Bluepeak), old name, or CIN (e.g. U72900MH...)"
+          class="w-full pl-11 pr-12 py-3.5 text-sm sm:text-base rounded-xl border border-red-200 bg-white focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:border-emerald-700 transition"
+        />
+        <button id="clearSearchBtn" type="button" title="Clear search" class="hidden absolute inset-y-0 right-0 pr-3.5 flex items-center text-red-700 hover:text-emerald-700">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Quick Typo Test Chips -->
+      <div class="flex flex-wrap items-center gap-2 text-xs">
+        <span class="text-emerald-800 font-semibold">Try searching:</span>
+        <button type="button" class="quick-chip px-2.5 py-1 rounded-full bg-red-50 border border-red-200 hover:bg-emerald-50 hover:text-emerald-800 hover:border-emerald-500 text-red-900 transition" data-query="Vasundra">Vasundra <span class="text-slate-500">(typo)</span></button>
+        <button type="button" class="quick-chip px-2.5 py-1 rounded-full bg-red-50 border border-red-200 hover:bg-emerald-50 hover:text-emerald-800 hover:border-emerald-500 text-red-900 transition" data-query="Bluepek">Bluepek <span class="text-slate-500">(typo)</span></button>
+        <button type="button" class="quick-chip px-2.5 py-1 rounded-full bg-red-50 border border-red-200 hover:bg-emerald-50 hover:text-emerald-800 hover:border-emerald-500 text-red-900 transition" data-query="Kaveria">Kaveria <span class="text-slate-500">(typo)</span></button>
+        <button type="button" class="quick-chip px-2.5 py-1 rounded-full bg-red-50 border border-red-200 hover:bg-emerald-50 hover:text-emerald-800 hover:border-emerald-500 text-red-900 transition" data-query="Parvatya">Parvatya <span class="text-slate-500">(typo)</span></button>
+        <button type="button" class="quick-chip px-2.5 py-1 rounded-full bg-red-50 border border-red-200 hover:bg-emerald-50 hover:text-emerald-800 hover:border-emerald-500 text-red-900 transition" data-query="Indryani">Indryani <span class="text-slate-500">(typo)</span></button>
+        <button type="button" class="quick-chip px-2.5 py-1 rounded-full bg-white border border-red-200 hover:bg-red-100 hover:text-red-800 text-slate-700 transition" data-query="ZyxelQuantumCorp">ZyxelQuantumCorp <span class="text-slate-400">(not found)</span></button>
+      </div>
+
+      <!-- Filters Row -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-1">
+        <div>
+          <label for="stateFilter" class="block text-xs font-medium text-emerald-900 mb-1">State</label>
+          <select id="stateFilter" class="w-full px-3 py-2.5 text-sm rounded-lg border border-red-200 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:border-emerald-700">
+            <option value="">All States</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="statusFilter" class="block text-xs font-medium text-emerald-900 mb-1">Status</label>
+          <select id="statusFilter" class="w-full px-3 py-2.5 text-sm rounded-lg border border-red-200 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:border-emerald-700">
+            <option value="">All Statuses</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="sortSelect" class="block text-xs font-medium text-emerald-900 mb-1">Sort By</label>
+          <select id="sortSelect" class="w-full px-3 py-2.5 text-sm rounded-lg border border-red-200 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:border-emerald-700">
+            <option value="relevance">Relevance / Default</option>
+            <option value="name_asc">Name (A → Z)</option>
+            <option value="name_desc">Name (Z → A)</option>
+            <option value="capital_desc">Capital (High → Low)</option>
+            <option value="capital_asc">Capital (Low → High)</option>
+            <option value="date_desc">Incorporated (Newest)</option>
+            <option value="date_asc">Incorporated (Oldest)</option>
+          </select>
+        </div>
+
+        <div class="flex items-end gap-2">
+          <button id="resetFiltersBtn" type="button" class="flex-1 px-3 py-2.5 text-sm font-medium rounded-lg border border-red-200 bg-white text-red-900 hover:bg-red-50 transition">
+            Reset Filters
+          </button>
+          <div class="inline-flex rounded-lg border border-red-200 bg-red-50/70 p-0.5">
+            <button id="viewCardsBtn" type="button" title="Card view" class="px-2.5 py-2 rounded-md text-emerald-800 bg-white shadow-sm">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
+              </svg>
+            </button>
+            <button id="viewTableBtn" type="button" title="Table view" class="px-2.5 py-2 rounded-md text-red-800 hover:text-emerald-800">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Summary Stats (Interactive Sections) -->
+    <section class="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4">
+      <button type="button" data-section="all" class="section-tab text-left bg-white rounded-xl border border-red-200 border-t-4 border-t-red-700 p-4 shadow-sm hover:shadow-md hover:border-red-400 transition focus:outline-none">
+        <p class="text-xs font-medium text-red-800 uppercase tracking-wide">Total in Database</p>
+        <p id="statTotal" class="mt-1 text-2xl font-bold text-slate-900">0</p>
+        <p class="mt-1 text-[11px] text-slate-500">Click to view all</p>
+      </button>
+      <button type="button" data-section="matched" class="section-tab text-left bg-white rounded-xl border border-emerald-200 border-t-4 border-t-emerald-700 p-4 shadow-sm hover:shadow-md hover:border-emerald-400 transition focus:outline-none">
+        <p class="text-xs font-medium text-emerald-800 uppercase tracking-wide">Matching Results</p>
+        <p id="statMatched" class="mt-1 text-2xl font-bold text-emerald-700">0</p>
+        <p class="mt-1 text-[11px] text-emerald-700/80">Current filter view</p>
+      </button>
+      <button type="button" data-section="active" class="section-tab text-left bg-white rounded-xl border border-emerald-200 border-t-4 border-t-emerald-600 p-4 shadow-sm hover:shadow-md hover:border-emerald-500 transition focus:outline-none">
+        <p class="text-xs font-medium text-emerald-800 uppercase tracking-wide">Active Companies</p>
+        <p id="statActive" class="mt-1 text-2xl font-bold text-emerald-700">0</p>
+        <p class="mt-1 text-[11px] text-emerald-700/80">Click to list active</p>
+      </button>
+      <button type="button" data-section="inactive" class="section-tab text-left bg-white rounded-xl border border-rose-200 border-t-4 border-t-rose-600 p-4 shadow-sm hover:shadow-md hover:border-rose-400 transition focus:outline-none">
+        <p class="text-xs font-medium text-rose-800 uppercase tracking-wide">Not Active Companies</p>
+        <p id="statInactive" class="mt-1 text-2xl font-bold text-rose-700">0</p>
+        <p class="mt-1 text-[11px] text-rose-700/80">Strike Off / Amalgamated / etc.</p>
+      </button>
+      <button type="button" data-section="old_name" class="section-tab col-span-2 lg:col-span-1 text-left bg-white rounded-xl border border-amber-200 border-t-4 border-t-amber-500 p-4 shadow-sm hover:shadow-md hover:border-amber-400 transition focus:outline-none">
+        <p class="text-xs font-medium text-amber-800 uppercase tracking-wide">With Old Name</p>
+        <p id="statOldName" class="mt-1 text-2xl font-bold text-red-700">0</p>
+        <p class="mt-1 text-[11px] text-amber-800/80">Click to list renamed</p>
+      </button>
+    </section>
+
+    <!-- Fuzzy Match Banner -->
+    <div id="fuzzyBanner" class="hidden rounded-xl border border-amber-300 bg-amber-50/90 px-4 py-3 text-sm text-emerald-950 flex items-start gap-2.5">
+      <svg class="w-5 h-5 text-red-700 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M12 2a10 10 0 100 20 10 10 0 000-20z" />
+      </svg>
+      <div id="fuzzyBannerText"></div>
+    </div>
+
+    <!-- Results Container -->
+    <section id="resultsSection" class="space-y-4">
+      <div id="cardsView" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+
+      <div id="tableView" class="hidden bg-white rounded-2xl border border-red-200 shadow-sm overflow-hidden">
+        <div class="overflow-x-auto table-scroll">
+          <table class="min-w-full divide-y divide-red-100 text-sm">
+            <thead class="bg-red-800 text-xs uppercase tracking-wider text-amber-100">
+              <tr>
+                <th class="px-4 py-3 text-left font-semibold">Company Name &amp; Official Page</th>
+                <th class="px-4 py-3 text-left font-semibold">CIN</th>
+                <th class="px-4 py-3 text-left font-semibold">Old Name</th>
+                <th class="px-4 py-3 text-left font-semibold">State</th>
+                <th class="px-4 py-3 text-left font-semibold">Incorporated</th>
+                <th class="px-4 py-3 text-left font-semibold">Status</th>
+                <th class="px-4 py-3 text-right font-semibold">Paid-up Capital</th>
+              </tr>
+            </thead>
+            <tbody id="tableBody" class="divide-y divide-red-100 bg-white"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Not Found / Regret State -->
+      <div id="emptyState" class="hidden floral-card bg-white/95 backdrop-blur-sm rounded-2xl border border-red-200 shadow-sm p-6 sm:p-10 text-center max-w-5xl mx-auto">
+        <div class="w-14 h-14 mx-auto rounded-2xl bg-red-50 text-red-700 border border-red-200 flex items-center justify-center mb-4">
+          <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+          </svg>
+        </div>
+        <h2 class="text-xl sm:text-2xl font-bold text-red-900">Don't quit, Try these searches instead</h2>
+        <p id="emptyStateDesc" class="mt-2 text-sm text-emerald-900/80 leading-relaxed max-w-2xl mx-auto"></p>
+
+        <!-- Section A: Alternative Search Keywords -->
+        <div class="mt-6 pt-6 border-t border-red-100 text-left">
+          <p class="text-xs font-semibold uppercase tracking-wider text-emerald-800 mb-3 text-center">
+            Alternative Search Keywords (External Search Engines)
+          </p>
+          <div id="keywordSuggestions" class="flex flex-wrap justify-center gap-2"></div>
+        </div>
+
+        <!-- Section B: Companies That Closely Match Your Search -->
+        <div class="mt-8 pt-6 border-t border-red-100 text-left">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 mb-4">
+            <h3 class="text-sm font-bold text-red-900">Companies That Closely Match Your Search</h3>
+            <span class="text-xs text-emerald-700 font-medium">Top closest suggestions from the database</span>
+          </div>
+          <div id="closestCompaniesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+        </div>
+      </div>
+
+      <!-- Pagination -->
+      <div id="paginationBar" class="flex flex-col sm:flex-row items-center justify-between gap-3 pt-2">
+        <p id="paginationInfo" class="text-xs text-emerald-900 font-medium"></p>
+        <div id="paginationControls" class="flex items-center gap-1.5 flex-wrap justify-center"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="border-t-2 border-red-200 bg-white/90 mt-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-emerald-900">
+      <span>ARNI Search • Festive Christmas Edition</span>
+      <span id="datasetSourceLabel">Loaded: Pre-populated 600-company dataset</span>
+    </div>
+  </footer>
+
+  <script>
+    // =========================================================================
+    // 1. Constants & Pre-populated 600-Company Dataset Generator
+    // =========================================================================
+    const STATES = [
+      'Delhi', 'Gujarat', 'Karnataka', 'Kerala', 'Maharashtra',
+      'Rajasthan', 'Tamil Nadu', 'Telangana', 'Uttar Pradesh', 'West Bengal'
+    ];
+    const STATE_CODES = {
+      'Delhi': 'DL', 'Gujarat': 'GJ', 'Karnataka': 'KA', 'Kerala': 'KL',
+      'Maharashtra': 'MH', 'Rajasthan': 'RJ', 'Tamil Nadu': 'TN',
+      'Telangana': 'TG', 'Uttar Pradesh': 'UP', 'West Bengal': 'WB'
+    };
+    const STATUSES = ['Active', 'Amalgamated', 'Strike Off', 'Under Liquidation'];
+
+    const FIRST_NAMES = [
+      'Vasundhra', 'Yashodeep', 'Orchidale', 'Devgiri', 'Parvatiya', 'Indrayani',
+      'Harbourly', 'Kaveriya', 'Manthan', 'Udayan', 'Quillon', 'Bluepeak',
+      'Tarangini', 'Everline', 'Girnar', 'Chandika', 'Sahyadriya'
+    ];
+
+    const SECTORS = [
+      'Technologies', 'Infra', 'Logistics', 'Holdings', 'Ventures', 'Foods',
+      'Healthcare', 'Energy', 'Textiles', 'Capital', 'Solutions', 'Mobility',
+      'Exports', 'Systems', 'BioLabs', 'Agro', 'Chemicals', 'Retail', 'Builders', 'Engineering'
+    ];
+
+    const SUFFIXES = ['Private Limited', 'Limited', 'LLP', 'India Private Limited'];
+    const OLD_NAME_TAGS = ['Enterprises', 'Trading', 'Associates', 'Industries', 'Consultancy'];
+
+    // Deterministic pseudo-random generator for reproducible 600 companies
+    function mulberry32(seed) {
+      return function () {
+        let t = (seed += 0x6D2B79F5);
+        t = Math.imul(t ^ (t >>> 15), t | 1);
+        t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    function generateDefaultCompanies(count = 600) {
+      const rand = mulberry32(20261230);
+      const list = [];
+      for (let i = 0; i < count; i++) {
+        const firstName = FIRST_NAMES[i % FIRST_NAMES.length];
+        const sector = SECTORS[Math.floor(rand() * SECTORS.length)];
+        const suffix = SUFFIXES[Math.floor(rand() * SUFFIXES.length)];
+        const state = STATES[Math.floor(rand() * STATES.length)];
+        const code = STATE_CODES[state];
+        const year = 1995 + Math.floor(rand() * 30);
+        const month = String(1 + Math.floor(rand() * 12)).padStart(2, '0');
+        const day = String(1 + Math.floor(rand() * 28)).padStart(2, '0');
+        const incDate = `${year}-${month}-${day}`;
+
+        const nic = String(10000 + Math.floor(rand() * 79999));
+        const serial = String(100000 + i).padStart(6, '0');
+        const companyType = suffix === 'Limited' ? 'PLC' : 'PTC';
+        const listingFlag = suffix === 'Limited' && rand() > 0.6 ? 'L' : 'U';
+        const cin = `${listingFlag}${nic}${code}${year}${companyType}${serial}`;
+
+        // Weighted realistic status distribution
+        const sr = rand();
+        let status = 'Active';
+        if (sr > 0.68 && sr <= 0.80) status = 'Strike Off';
+        else if (sr > 0.80 && sr <= 0.91) status = 'Amalgamated';
+        else if (sr > 0.91) status = 'Under Liquidation';
+
+        const variantNum = Math.floor(i / FIRST_NAMES.length) + 1;
+        const name = variantNum === 1
+          ? `${firstName} ${sector} ${suffix}`
+          : `${firstName} ${sector} ${suffix}`.replace(suffix, `${['North', 'South', 'East', 'West', 'Global', 'Apex', 'Prime', 'Core', ''][variantNum % 9]} ${suffix}`).replace(/\s+/g, ' ').trim();
+
+        let oldName = '';
+        if (rand() < 0.28) {
+          const oldTag = OLD_NAME_TAGS[Math.floor(rand() * OLD_NAME_TAGS.length)];
+          const oldFirst = rand() < 0.7 ? firstName : FIRST_NAMES[Math.floor(rand() * FIRST_NAMES.length)];
+          oldName = `${oldFirst} ${oldTag} Private Limited`;
+        }
+
+        const capitalBase = [100000, 500000, 1000000, 2500000, 5000000, 10000000, 25000000, 50000000, 120000000];
+        const cap = Math.round(capitalBase[Math.floor(rand() * capitalBase.length)] * (0.5 + rand() * 2.5) / 10000) * 10000;
+
+        list.push({
+          company_number: cin,
+          name,
+          old_name: oldName,
+          state,
+          incorporated: incDate,
+          status,
+          paid_up_capital_inr: cap
+        });
+      }
+      return list;
+    }
+
+    // =========================================================================
+    // 2. Application State
+    // =========================================================================
+    let companies = generateDefaultCompanies(600);
+    let filteredResults = [];
+    let currentPage = 1;
+    const PAGE_SIZE = 20;
+    let currentView = 'cards'; // 'cards' | 'table'
+    let hasFuzzyMatches = false;
+    let fuzzyTermsFound = [];
+    let activeSection = 'all'; // 'all' | 'active' | 'inactive' | 'old_name'
+
+    // =========================================================================
+    // 3. DOM Elements
+    // =========================================================================
+    const searchInput = document.getElementById('searchInput');
+    const clearSearchBtn = document.getElementById('clearSearchBtn');
+    const stateFilter = document.getElementById('stateFilter');
+    const statusFilter = document.getElementById('statusFilter');
+    const sortSelect = document.getElementById('sortSelect');
+    const resetFiltersBtn = document.getElementById('resetFiltersBtn');
+    const viewCardsBtn = document.getElementById('viewCardsBtn');
+    const viewTableBtn = document.getElementById('viewTableBtn');
+    const csvInput = document.getElementById('csvInput');
+    const exportBtn = document.getElementById('exportBtn');
+
+    const statTotal = document.getElementById('statTotal');
+    const statMatched = document.getElementById('statMatched');
+    const statActive = document.getElementById('statActive');
+    const statInactive = document.getElementById('statInactive');
+    const statOldName = document.getElementById('statOldName');
+    const arniLogoHeart = document.getElementById('arniLogoHeart');
+    const searchPuzzlePiece = document.getElementById('searchPuzzlePiece');
+
+    const fuzzyBanner = document.getElementById('fuzzyBanner');
+    const fuzzyBannerText = document.getElementById('fuzzyBannerText');
+    const cardsView = document.getElementById('cardsView');
+    const tableView = document.getElementById('tableView');
+    const tableBody = document.getElementById('tableBody');
+    const emptyState = document.getElementById('emptyState');
+    const emptyStateDesc = document.getElementById('emptyStateDesc');
+    const keywordSuggestions = document.getElementById('keywordSuggestions');
+    const closestCompaniesGrid = document.getElementById('closestCompaniesGrid');
+    const paginationBar = document.getElementById('paginationBar');
+    const paginationInfo = document.getElementById('paginationInfo');
+    const paginationControls = document.getElementById('paginationControls');
+    const toast = document.getElementById('toast');
+    const datasetSourceLabel = document.getElementById('datasetSourceLabel');
+
+    // =========================================================================
+    // 4. Utility Functions (Formatting, CSV Parser, Fuzzy Matching)
+    // =========================================================================
+    function formatINR(amount) {
+      const num = Number(amount) || 0;
+      return '₹' + num.toLocaleString('en-IN');
+    }
+
+    function formatINRCrore(amount) {
+      const num = Number(amount) || 0;
+      if (num >= 10000000) return `₹${(num / 10000000).toFixed(2)} Cr`;
+      if (num >= 100000) return `₹${(num / 100000).toFixed(2)} L`;
+      return formatINR(num);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    function highlightMatch(text, query) {
+      const safe = escapeHtml(text);
+      if (!query) return safe;
+      const tokens = query.trim().split(/\s+/).filter(t => t.length >= 2);
+      if (!tokens.length) return safe;
+      const escaped = tokens.map(t => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+      const regex = new RegExp(`(${escaped.join('|')})`, 'gi');
+      return safe.replace(regex, '<mark class="hl">$1</mark>');
+    }
+
+    function statusBadgeClasses(status) {
+      const s = (status || '').toLowerCase();
+      if (s === 'active') return 'bg-[#dcfce7] text-[#166534] border-[#86efac]';
+      if (s === 'strike off') return 'bg-[#ffe4e6] text-[#9f1239] border-[#fecdd3]';
+      if (s === 'amalgamated') return 'bg-[#fce7f3] text-[#9d174d] border-[#f9a8d4]';
+      if (s === 'under liquidation') return 'bg-[#fef3c7] text-[#92400e] border-[#fde68a]';
+      return 'bg-slate-100 text-slate-700 border-slate-200';
+    }
+
+    function getCompanyOfficialLink(company) {
+      const direct = (company.website || '').trim();
+      if (direct) {
+        const href = /^https?:\/\//i.test(direct) ? direct : `https://${direct}`;
+        const label = direct.replace(/^https?:\/\//i, '').replace(/\/$/, '');
+        return {
+          href,
+          label,
+          title: `Open official website: ${href}`
+        };
+      }
+      const query = `${company.name || ''} ${company.company_number || ''} official website`.trim();
+      const href = `https://www.google.com/search?q=${encodeURIComponent(query)}`;
+      return {
+        href,
+        label: 'Official Page & MCA Registry',
+        title: `Search for ${company.name || 'this company'}'s official website and MCA record`
+      };
+    }
+
+    function showToast(message, type = 'success') {
+      const styles = type === 'error'
+        ? 'bg-[#ffe4e6] border-[#fecdd3] text-[#9f1239]'
+        : 'bg-[#dcfce7] border-[#86efac] text-[#166534]';
+      toast.className = `rounded-xl border px-4 py-3 text-sm flex items-center justify-between gap-3 ${styles}`;
+      toast.innerHTML = `<span>${escapeHtml(message)}</span><button type="button" class="text-xs font-semibold underline" onclick="this.parentElement.classList.add('hidden')">Dismiss</button>`;
+      toast.classList.remove('hidden');
+    }
+
+    // Lightweight RFC-4180 CSV parser
+    function parseCSV(text) {
+      const rows = [];
+      let row = [];
+      let field = '';
+      let inQuotes = false;
+
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i];
+        const next = text[i + 1];
+        if (inQuotes) {
+          if (ch === '"' && next === '"') {
+            field += '"';
+            i++;
+          } else if (ch === '"') {
+            inQuotes = false;
+          } else {
+            field += ch;
+          }
+        } else {
+          if (ch === '"') {
+            inQuotes = true;
+          } else if (ch === ',') {
+            row.push(field.trim());
+            field = '';
+          } else if (ch === '\n' || ch === '\r') {
+            if (ch === '\r' && next === '\n') i++;
+            row.push(field.trim());
+            if (row.some(cell => cell !== '')) rows.push(row);
+            row = [];
+            field = '';
+          } else {
+            field += ch;
+          }
+        }
+      }
+      if (field.length || row.length) {
+        row.push(field.trim());
+        if (row.some(cell => cell !== '')) rows.push(row);
+      }
+      if (rows.length < 2) return [];
+      const headers = rows[0].map(h => h.toLowerCase().trim());
+      return rows.slice(1).map(cols => {
+        const obj = {};
+        headers.forEach((h, idx) => { obj[h] = cols[idx] ?? ''; });
+        return {
+          company_number: obj.company_number || obj.cin || '',
+          name: obj.name || obj.company_name || '',
+          old_name: obj.old_name || '',
+          state: obj.state || '',
+          incorporated: obj.incorporated || obj.incorporation_date || '',
+          status: obj.status || '',
+          paid_up_capital_inr: Number(String(obj.paid_up_capital_inr || '0').replace(/[^0-9.-]/g, '')) || 0,
+          website: obj.website || obj.url || obj.official_website || ''
+        };
+      }).filter(c => c.name || c.company_number);
+    }
+
+    // Levenshtein distance for typo-tolerant matching
+    function levenshtein(a, b) {
+      const m = a.length;
+      const n = b.length;
+      if (m === 0) return n;
+      if (n === 0) return m;
+      const dp = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
+      for (let i = 0; i <= m; i++) dp[i][0] = i;
+      for (let j = 0; j <= n; j++) dp[0][j] = j;
+      for (let i = 1; i <= m; i++) {
+        for (let j = 1; j <= n; j++) {
+          const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+          dp[i][j] = Math.min(
+            dp[i - 1][j] + 1,
+            dp[i][j - 1] + 1,
+            dp[i - 1][j - 1] + cost
+          );
+        }
+      }
+      return dp[m][n];
+    }
+
+    function similarity(a, b) {
+      if (!a || !b) return 0;
+      const maxLen = Math.max(a.length, b.length);
+      return (maxLen - levenshtein(a, b)) / maxLen;
+    }
+
+    function scoreCompany(company, rawQuery) {
+      const q = rawQuery.trim().toLowerCase();
+      if (!q) return { matched: true, score: 100, isFuzzy: false, matchedToken: '' };
+
+      // Normalize CIN (strip spaces, hyphens, underscores for reliable matching)
+      const qCin = q.replace(/[\s\-_]/g, '');
+      const cinNorm = (company.company_number || '').toLowerCase().replace(/[\s\-_]/g, '');
+      const nameLower = (company.name || '').toLowerCase();
+      const oldLower = (company.old_name || '').toLowerCase();
+
+      // Exact or partial CIN match (highest priority)
+      if (qCin && cinNorm === qCin) return { matched: true, score: 120, isFuzzy: false, matchedToken: '' };
+      if (qCin && cinNorm.includes(qCin)) return { matched: true, score: 110, isFuzzy: false, matchedToken: '' };
+      // Exact or substring name / old name match
+      if (nameLower.startsWith(q)) return { matched: true, score: 98, isFuzzy: false, matchedToken: '' };
+      if (nameLower.includes(q)) return { matched: true, score: 92, isFuzzy: false, matchedToken: '' };
+      if (oldLower && oldLower.includes(q)) return { matched: true, score: 88, isFuzzy: false, matchedToken: '' };
+
+      // Token-level fuzzy match
+      const queryTokens = q.split(/\s+/).filter(Boolean);
+      const targetTokens = `${nameLower} ${oldLower}`.split(/[\s,.\-()/]+/).filter(t => t.length >= 2);
+      const primaryToken = queryTokens[0];
+
+      // Allow fuzzy matching for queries >= 3 chars
+      if (primaryToken.length < 3) return { matched: false, score: 0, isFuzzy: false, matchedToken: '' };
+
+      let bestSim = 0;
+      let bestToken = '';
+      for (const tok of targetTokens) {
+        const sim = similarity(primaryToken, tok);
+        if (sim > bestSim) {
+          bestSim = sim;
+          bestToken = tok;
+        }
+      }
+
+      // Dynamic threshold: stricter for short words, slightly looser for longer words
+      const threshold = primaryToken.length <= 4 ? 0.65 : primaryToken.length <= 6 ? 0.68 : 0.72;
+      if (bestSim >= threshold) {
+        return { matched: true, score: Math.round(bestSim * 80), isFuzzy: true, matchedToken: bestToken };
+      }
+
+      return { matched: false, score: 0, isFuzzy: false, matchedToken: '' };
+    }
+
+    // =========================================================================
+    // 5. Populate Dropdowns
+    // =========================================================================
+    function populateFilters() {
+      const uniqueStates = [...new Set(companies.map(c => c.state).filter(Boolean))].sort();
+      const uniqueStatuses = [...new Set(companies.map(c => c.status).filter(Boolean))].sort();
+
+      const prevState = stateFilter.value;
+      const prevStatus = statusFilter.value;
+
+      stateFilter.innerHTML = '<option value="">All States</option>' +
+        uniqueStates.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('');
+      statusFilter.innerHTML = '<option value="">All Statuses</option>' +
+        uniqueStatuses.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('');
+
+      if (uniqueStates.includes(prevState)) stateFilter.value = prevState;
+      if (uniqueStatuses.includes(prevStatus)) statusFilter.value = prevStatus;
+    }
+
+    // =========================================================================
+    // 6. Filtering, Sorting & Rendering
+    // =========================================================================
+    function applyFilters(resetPage = true) {
+      const query = searchInput.value.trim();
+      const state = stateFilter.value;
+      const status = statusFilter.value;
+      const sort = sortSelect.value;
+
+      clearSearchBtn.classList.toggle('hidden', !query);
+
+      const fuzzySet = new Set();
+      let anyFuzzy = false;
+
+      const matched = [];
+      for (const c of companies) {
+        if (state && c.state !== state) continue;
+        if (status && c.status !== status) continue;
+
+        const isActive = (c.status || '').toLowerCase() === 'active';
+        const hasOldName = Boolean(c.old_name && c.old_name.trim() !== '');
+        if (activeSection === 'active' && !isActive) continue;
+        if (activeSection === 'inactive' && isActive) continue;
+        if (activeSection === 'old_name' && !hasOldName) continue;
+
+        const res = scoreCompany(c, query);
+        if (res.matched) {
+          if (res.isFuzzy) {
+            anyFuzzy = true;
+            if (res.matchedToken) fuzzySet.add(res.matchedToken);
+          }
+          matched.push({ ...c, _score: res.score, _isFuzzy: res.isFuzzy });
+        }
+      }
+
+      hasFuzzyMatches = anyFuzzy && query.length > 0;
+      fuzzyTermsFound = [...fuzzySet].slice(0, 4).map(t => t.charAt(0).toUpperCase() + t.slice(1));
+
+      // Sorting
+      matched.sort((a, b) => {
+        if (sort === 'name_asc') return a.name.localeCompare(b.name);
+        if (sort === 'name_desc') return b.name.localeCompare(a.name);
+        if (sort === 'capital_desc') return b.paid_up_capital_inr - a.paid_up_capital_inr;
+        if (sort === 'capital_asc') return a.paid_up_capital_inr - b.paid_up_capital_inr;
+        if (sort === 'date_desc') return (b.incorporated || '').localeCompare(a.incorporated || '');
+        if (sort === 'date_asc') return (a.incorporated || '').localeCompare(b.incorporated || '');
+        // Default: relevance
+        if (b._score !== a._score) return b._score - a._score;
+        return a.name.localeCompare(b.name);
+      });
+
+      filteredResults = matched;
+      if (resetPage) currentPage = 1;
+      render();
+    }
+
+    function renderStats() {
+      statTotal.textContent = companies.length.toLocaleString('en-IN');
+      statMatched.textContent = filteredResults.length.toLocaleString('en-IN');
+      const activeCount = companies.filter(c => (c.status || '').toLowerCase() === 'active').length;
+      const inactiveCount = companies.length - activeCount;
+      const oldNameCount = companies.filter(c => c.old_name && c.old_name.trim() !== '').length;
+      statActive.textContent = activeCount.toLocaleString('en-IN');
+      statInactive.textContent = inactiveCount.toLocaleString('en-IN');
+      statOldName.textContent = oldNameCount.toLocaleString('en-IN');
+
+      // Highlight selected section card
+      document.querySelectorAll('.section-tab').forEach(btn => {
+        const isSelected = btn.dataset.section === activeSection;
+        btn.classList.toggle('ring-2', isSelected);
+        btn.classList.toggle('ring-amber-400', isSelected);
+        btn.classList.toggle('bg-amber-50/40', isSelected);
+      });
+    }
+
+    function updateLogoState(query, resultCount) {
+      if (!arniLogoHeart) return;
+      const isPositive = query.length > 0 && resultCount > 0;
+      arniLogoHeart.classList.toggle('heart-complete', isPositive);
+      arniLogoHeart.classList.toggle('heart-missing', !isPositive);
+      if (searchPuzzlePiece) {
+        searchPuzzlePiece.style.opacity = isPositive ? '0.25' : '1';
+        searchPuzzlePiece.style.transform = isPositive ? 'scale(0.8) rotate(12deg)' : 'scale(1) rotate(0deg)';
+      }
+    }
+
+    function renderKeywordSuggestions(query) {
+      const clean = query.trim();
+      const firstWord = clean.split(/\s+/)[0] || clean;
+      const baseKeywords = [
+        `${clean} company India`,
+        `${clean} MCA registration`,
+        `${firstWord} Private Limited`,
+        `${clean} CIN number`,
+        `${clean} directors ZaubaCorp`,
+        `${clean} Tofler company profile`,
+        `${clean} official website`
+      ];
+      const allKeywords = [...new Set(baseKeywords)];
+      keywordSuggestions.innerHTML = allKeywords.map(kw => {
+        const url = `https://www.google.com/search?q=${encodeURIComponent(kw)}`;
+        return `
+          <a href="${url}" target="_blank" rel="noopener noreferrer"
+             class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs sm:text-sm font-medium bg-red-50 text-red-900 border border-red-200 hover:bg-emerald-50 hover:text-emerald-800 hover:border-emerald-400 transition">
+            <svg class="w-3.5 h-3.5 text-emerald-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+            </svg>
+            ${escapeHtml(kw)}
+          </a>
+        `;
+      }).join('');
+    }
+
+    function renderClosestCompanies(query) {
+      const q = (query || '').trim().toLowerCase();
+      const scored = companies.map(c => {
+        const firstTok = (c.name || '').split(/\s+/)[0].toLowerCase();
+        const oldFirst = (c.old_name || '').split(/\s+/)[0].toLowerCase();
+        const simName = similarity(q.split(/\s+/)[0] || q, firstTok);
+        const simOld = oldFirst ? similarity(q.split(/\s+/)[0] || q, oldFirst) : 0;
+        const bestSim = Math.max(simName, simOld);
+        const reason = bestSim >= 0.45 ? 'Similar Name' : (c.state === stateFilter.value && stateFilter.value ? 'Same State' : 'Related Record');
+        return { company: c, score: bestSim, reason };
+      });
+      scored.sort((a, b) => b.score - a.score);
+      const top = scored.slice(0, 6);
+
+      closestCompaniesGrid.innerHTML = top.map(({ company: c, reason }) => {
+        const official = getCompanyOfficialLink(c);
+        return `
+          <div class="bg-red-50/40 rounded-xl border border-red-200 p-4 hover:border-emerald-500 hover:bg-white transition flex flex-col justify-between gap-2.5">
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200">
+                  ${escapeHtml(reason)}
+                </span>
+                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold border ${statusBadgeClasses(c.status)}">
+                  ${escapeHtml(c.status || 'Unknown')}
+                </span>
+              </div>
+              <a href="${escapeHtml(official.href)}" target="_blank" rel="noopener noreferrer" class="block text-sm font-bold text-emerald-900 hover:text-red-700 hover:underline leading-snug">
+                ${escapeHtml(c.name)}
+              </a>
+              <a href="${escapeHtml(official.href)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-[11px] font-medium text-red-700 hover:text-emerald-800 underline">
+                Official website
+                <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                </svg>
+              </a>
+            </div>
+            <div class="pt-2 border-t border-red-100 flex items-center justify-between gap-2 text-[11px] text-emerald-900/80">
+              <span class="font-mono truncate">${escapeHtml(c.company_number)}</span>
+              <span class="shrink-0 font-medium">${escapeHtml(c.state || '—')}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function render() {
+      renderStats();
+      const query = searchInput.value.trim();
+      updateLogoState(query, filteredResults.length);
+
+      if (hasFuzzyMatches && filteredResults.length > 0) {
+        fuzzyBanner.classList.remove('hidden');
+        fuzzyBannerText.innerHTML = `Showing close matches for <strong>"${escapeHtml(query)}"</strong>${fuzzyTermsFound.length ? ` — did you mean <strong>${fuzzyTermsFound.map(escapeHtml).join(', ')}</strong>?` : ''}`;
+      } else {
+        fuzzyBanner.classList.add('hidden');
+      }
+
+      if (filteredResults.length === 0) {
+        cardsView.classList.add('hidden');
+        tableView.classList.add('hidden');
+        paginationBar.classList.add('hidden');
+        emptyState.classList.remove('hidden');
+        emptyStateDesc.textContent = query
+          ? `We couldn't find an exact match for "${query}" with the current filters. Try one of the alternative searches or browse the closest companies below.`
+          : 'No companies match your selected State and Status filters. Try clearing or adjusting them.';
+        renderKeywordSuggestions(query || 'Indian companies');
+        renderClosestCompanies(query);
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+      paginationBar.classList.remove('hidden');
+
+      const totalPages = Math.max(1, Math.ceil(filteredResults.length / PAGE_SIZE));
+      if (currentPage > totalPages) currentPage = totalPages;
+      const start = (currentPage - 1) * PAGE_SIZE;
+      const pageItems = filteredResults.slice(start, start + PAGE_SIZE);
+
+      if (currentView === 'cards') {
+        cardsView.classList.remove('hidden');
+        tableView.classList.add('hidden');
+        cardsView.innerHTML = pageItems.map(c => {
+          const official = getCompanyOfficialLink(c);
+          return `
+          <article class="bg-white rounded-2xl border border-red-200 p-5 hover:border-emerald-600 hover:shadow-md transition flex flex-col justify-between gap-4">
+            <div class="space-y-2.5">
+              <div class="flex items-start justify-between gap-2">
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold border ${statusBadgeClasses(c.status)}">
+                  ${escapeHtml(c.status || 'Unknown')}
+                </span>
+                ${c._isFuzzy ? `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-amber-50 text-amber-800 border border-amber-300">Fuzzy Match</span>` : ''}
+              </div>
+              <div>
+                <h3 class="text-base font-bold leading-snug">
+                  <a href="${escapeHtml(official.href)}" target="_blank" rel="noopener noreferrer" title="${escapeHtml(official.title)}"
+                     class="text-emerald-900 hover:text-red-700 hover:underline transition">
+                    ${highlightMatch(c.name, query)}
+                  </a>
+                </h3>
+                <a href="${escapeHtml(official.href)}" target="_blank" rel="noopener noreferrer" title="${escapeHtml(official.title)}"
+                   class="mt-1 inline-flex items-center gap-1 text-xs font-medium text-red-700 hover:text-emerald-800 transition">
+                  <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                  </svg>
+                  <span class="underline underline-offset-2">${escapeHtml(official.label)}</span>
+                </a>
+              </div>
+              <p class="text-xs font-mono text-emerald-900 bg-emerald-50/60 px-2.5 py-1.5 rounded-lg border border-emerald-200 inline-block">
+                CIN: ${highlightMatch(c.company_number, query)}
+              </p>
+              ${c.old_name ? `
+                <p class="text-xs text-slate-600">
+                  <span class="font-semibold text-red-800">Formerly:</span> ${highlightMatch(c.old_name, query)}
+                </p>
+              ` : ''}
+            </div>
+
+            <div class="pt-3 border-t border-red-100 grid grid-cols-2 gap-2 text-xs">
+              <div>
+                <span class="text-red-800 font-medium block">State</span>
+                <span class="font-medium text-slate-700">${escapeHtml(c.state || '—')}</span>
+              </div>
+              <div>
+                <span class="text-red-800 font-medium block">Incorporated</span>
+                <span class="font-medium text-slate-700">${escapeHtml(c.incorporated || '—')}</span>
+              </div>
+              <div class="col-span-2 pt-1 flex items-baseline justify-between">
+                <span class="text-red-800 font-medium">Paid-up Capital</span>
+                <span class="font-semibold text-emerald-800">${formatINR(c.paid_up_capital_inr)} <span class="text-slate-500 font-normal">(${formatINRCrore(c.paid_up_capital_inr)})</span></span>
+              </div>
+            </div>
+          </article>
+        `;
+        }).join('');
+      } else {
+        cardsView.classList.add('hidden');
+        tableView.classList.remove('hidden');
+        tableBody.innerHTML = pageItems.map(c => {
+          const official = getCompanyOfficialLink(c);
+          return `
+          <tr class="hover:bg-red-50/40 transition">
+            <td class="px-4 py-3">
+              <div class="font-semibold">
+                <a href="${escapeHtml(official.href)}" target="_blank" rel="noopener noreferrer" title="${escapeHtml(official.title)}"
+                   class="text-emerald-900 hover:text-red-700 hover:underline transition">
+                  ${highlightMatch(c.name, query)}
+                </a>
+                ${c._isFuzzy ? `<span class="ml-1.5 inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium bg-amber-50 text-amber-800 border border-amber-300">Fuzzy</span>` : ''}
+              </div>
+              <a href="${escapeHtml(official.href)}" target="_blank" rel="noopener noreferrer" title="${escapeHtml(official.title)}"
+                 class="mt-0.5 inline-flex items-center gap-1 text-[11px] font-medium text-red-700 hover:text-emerald-800 transition">
+                <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                </svg>
+                <span class="underline underline-offset-2">${escapeHtml(official.label)}</span>
+              </a>
+            </td>
+            <td class="px-4 py-3 font-mono text-xs text-emerald-900 whitespace-nowrap">${highlightMatch(c.company_number, query)}</td>
+            <td class="px-4 py-3 text-slate-600">${c.old_name ? highlightMatch(c.old_name, query) : '<span class="text-slate-300">—</span>'}</td>
+            <td class="px-4 py-3 text-slate-700 whitespace-nowrap">${escapeHtml(c.state || '—')}</td>
+            <td class="px-4 py-3 text-slate-600 whitespace-nowrap">${escapeHtml(c.incorporated || '—')}</td>
+            <td class="px-4 py-3 whitespace-nowrap">
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold border ${statusBadgeClasses(c.status)}">
+                ${escapeHtml(c.status || 'Unknown')}
+              </span>
+            </td>
+            <td class="px-4 py-3 text-right font-medium text-emerald-900 whitespace-nowrap">
+              ${formatINR(c.paid_up_capital_inr)}
+              <span class="block text-[11px] text-slate-500 font-normal">${formatINRCrore(c.paid_up_capital_inr)}</span>
+            </td>
+          </tr>
+        `;
+        }).join('');
+      }
+
+      renderPagination(totalPages, start, pageItems.length);
+    }
+
+    function renderPagination(totalPages, start, count) {
+      paginationInfo.textContent = `Showing ${start + 1}–${start + count} of ${filteredResults.length.toLocaleString('en-IN')} companies`;
+
+      const btn = (label, page, disabled = false, active = false) => `
+        <button type="button" data-page="${page}" ${disabled ? 'disabled' : ''}
+          class="px-3 py-1.5 rounded-lg text-xs font-medium border transition ${
+            active
+              ? 'bg-emerald-700 text-white border-emerald-800'
+              : disabled
+              ? 'bg-slate-50 text-slate-300 border-red-100 cursor-not-allowed'
+              : 'bg-white text-red-900 border-red-200 hover:bg-red-50'
+          }">${label}</button>`;
+
+      const parts = [];
+      parts.push(btn('Prev', currentPage - 1, currentPage === 1));
+      const windowSize = 5;
+      let pStart = Math.max(1, currentPage - Math.floor(windowSize / 2));
+      let pEnd = Math.min(totalPages, pStart + windowSize - 1);
+      pStart = Math.max(1, pEnd - windowSize + 1);
+      for (let p = pStart; p <= pEnd; p++) {
+        parts.push(btn(p, p, false, p === currentPage));
+      }
+      parts.push(btn('Next', currentPage + 1, currentPage === totalPages));
+      paginationControls.innerHTML = parts.join('');
+    }
+
+    // =========================================================================
+    // 7. Event Listeners & Init
+    // =========================================================================
+    let searchTimer;
+    searchInput.addEventListener('input', () => {
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(() => applyFilters(true), 120);
+    });
+    clearSearchBtn.addEventListener('click', () => {
+      searchInput.value = '';
+      applyFilters(true);
+      searchInput.focus();
+    });
+    stateFilter.addEventListener('change', () => applyFilters(true));
+    statusFilter.addEventListener('change', () => applyFilters(true));
+    sortSelect.addEventListener('change', () => applyFilters(true));
+    resetFiltersBtn.addEventListener('click', () => {
+      searchInput.value = '';
+      stateFilter.value = '';
+      statusFilter.value = '';
+      sortSelect.value = 'relevance';
+      activeSection = 'all';
+      applyFilters(true);
+    });
+
+    document.querySelectorAll('.section-tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const sec = btn.dataset.section;
+        if (sec === 'all' || sec === 'matched') {
+          activeSection = 'all';
+        } else {
+          activeSection = activeSection === sec ? 'all' : sec;
+        }
+        applyFilters(true);
+      });
+    });
+
+    document.querySelectorAll('.quick-chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        searchInput.value = chip.dataset.query || '';
+        applyFilters(true);
+      });
+    });
+
+    viewCardsBtn.addEventListener('click', () => {
+      currentView = 'cards';
+      viewCardsBtn.className = 'px-2.5 py-2 rounded-md text-emerald-800 bg-white shadow-sm';
+      viewTableBtn.className = 'px-2.5 py-2 rounded-md text-red-800 hover:text-emerald-800';
+      render();
+    });
+    viewTableBtn.addEventListener('click', () => {
+      currentView = 'table';
+      viewTableBtn.className = 'px-2.5 py-2 rounded-md text-emerald-800 bg-white shadow-sm';
+      viewCardsBtn.className = 'px-2.5 py-2 rounded-md text-red-800 hover:text-emerald-800';
+      render();
+    });
+
+    paginationControls.addEventListener('click', (e) => {
+      const target = e.target.closest('button[data-page]');
+      if (!target || target.disabled) return;
+      currentPage = Number(target.dataset.page);
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    csvInput.addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = parseCSV(String(reader.result || ''));
+          if (!parsed.length) {
+            showToast('No valid company records found in the uploaded CSV.', 'error');
+            return;
+          }
+          companies = parsed;
+          datasetSourceLabel.textContent = `Loaded: ${file.name} (${parsed.length} companies)`;
+          populateFilters();
+          applyFilters(true);
+          showToast(`Successfully loaded ${parsed.length} companies from ${file.name}.`);
+        } catch (err) {
+          showToast('Failed to parse CSV file. Please check its format.', 'error');
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    exportBtn.addEventListener('click', () => {
+      if (!filteredResults.length) {
+        showToast('No matching results to export.', 'error');
+        return;
+      }
+      const headers = ['company_number', 'name', 'old_name', 'state', 'incorporated', 'status', 'paid_up_capital_inr', 'website'];
+      const esc = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+      const csv = [headers.join(','), ...filteredResults.map(r => headers.map(h => esc(r[h])).join(','))].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'filtered_companies.csv';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast(`Exported ${filteredResults.length} companies to filtered_companies.csv.`);
+    });
+
+    // Initial render
+    populateFilters();
+    applyFilters(true);
+  </script>
+</body>
+</html>
